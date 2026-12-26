@@ -29,6 +29,11 @@ def main():
     out["ratio10"] = {k: m(h.y10["1991":]) for k, h in full.items()}
     out["corr"] = m(ts.correlation(r.y5, r.y10, Window(252, 252), type_=ts.SeriesType.RETURNS)["1991":])
     out["yields"] = y.iloc[-1].to_dict(); out["yields_date"] = str(y.index[-1].date()); out["last_ratios"] = {k: h.iloc[-1].to_dict() for k, h in ratios.items() if h is not None}
+    # A few real days for the page: yields the evening before and that evening, and the hedges held overnight.
+    out["days"] = {}
+    for d in ("2008-12-17", "2011-08-09", "2020-03-18", "2022-06-13", "2023-03-13"):
+        i = y.index.get_loc(d); e = y.index[i - 1]
+        out["days"][d] = {"before": y.loc[e].to_dict(), "after": y.loc[d].to_dict(), "ratios": {k: h.loc[e].to_dict() for k, h in ratios.items() if h is not None}, "pnl": {k: float(p[d]) for k, p in P.items()}}
     json.dump(out, open("data/results.json", "w"), indent=1); return out
 
 if __name__ == "__main__":

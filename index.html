@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hedging a Treasury note: duration or regression?</title>
+<style>
+:root{--bg:#fff;--ink:#191919;--soft:#5d5d5d;--line:#e4e4e4;--fill:#f5f5f3;--dur:#257de0;--reg:#f47230;--none:#8a8a8a}
+@media(prefers-color-scheme:dark){:root{--bg:#191919;--ink:#efefef;--soft:#a6a6a6;--line:#363636;--fill:#232323;--dur:#338ced;--reg:#e76624;--none:#8a8a8a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:920px;margin:0 auto;padding:44px 24px 72px}
+h1{font-size:36px;line-height:1.12;letter-spacing:-.02em;margin:0 0 14px;max-width:20ch;text-wrap:balance}h2{font-size:22px;line-height:1.25;margin:58px 0 6px}p{max-width:66ch;margin:0 0 12px}.soft{color:var(--soft);font-size:14.5px}a{color:var(--dur)}
+svg{width:100%;height:auto;display:block;overflow:visible}svg text{font:13px system-ui,sans-serif;fill:var(--soft)}svg text.v{fill:var(--ink);font-weight:600}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;margin:12px 0 8px}.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.calc{background:var(--fill);border-radius:10px;padding:18px 20px;margin-top:14px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:26px}.b{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}button[aria-pressed=true]{border-color:var(--ink);font-weight:600}
+label{display:grid;grid-template-columns:1fr auto;font-size:14.5px;margin-bottom:9px}label input{grid-column:1/3;width:100%;accent-color:var(--dur)}label b,td{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th{font-weight:500;color:var(--soft);text-align:right;padding:6px 0 6px 12px;vertical-align:bottom}td{text-align:right;padding:6px 0 6px 12px;border-top:1px solid var(--line)}th:first-child,td:first-child{text-align:left;padding-left:0}.scroll{overflow-x:auto}@media(min-width:701px){.wide{overflow:visible}}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:6px 9px;border-radius:5px;display:none;z-index:2;white-space:pre-line}details{margin-top:12px}summary{cursor:pointer;font-size:14.5px}
+@media(max-width:700px){.wide svg{min-width:660px}.wide{padding-bottom:6px}.calc{grid-template-columns:1fr}h1{font-size:29px}main{padding-top:28px}}
+</style></head><body><main>
+<h1>Hedging a Treasury note: duration or regression?</h1>
+<p>You own $10 million of 5-year Treasury notes. If rates rise, you lose money, so you sell other Treasuries short to cancel it. How much should you sell? Duration works it out from bond math. Regression learns it from how the bonds have moved lately.</p>
+<p id="lead"></p>
+<h2>Risk left on a typical day</h2><p class="soft">Standard deviation of daily profit and loss on $10 million, <span id="span"></span>. Lower is better.</p>
+<div class="key"><span><i style="background:var(--dur)"></i>Duration</span><span><i style="background:var(--reg)"></i>Regression</span></div><div class="scroll wide"><svg id="bars" viewBox="0 0 870 214" role="img" aria-label="Daily risk by hedge"></svg></div>
+<h2>Try a day</h2><p>Move the three yields and see what each hedge does. Duration assumes they all move together, so it mostly fails when they don't. The real days use the hedges as they stood the night before.</p>
+<div class="calc"><div><div class="b" id="pre"></div><div id="sl"></div><p class="soft" id="note" style="margin:0"></p></div><div><svg id="day" viewBox="0 0 500 236" role="img" aria-label="Profit or loss that day by hedge"></svg></div></div>
+<h2>How much 10-year to sell for each $1 of 5-year</h2><p class="soft">Month-end hedge ratios. The regression looks back <span id="win"></span> trading days.</p>
+<div class="key"><span><i style="background:var(--dur)"></i>Duration</span><span><i style="background:var(--reg)"></i>Regression</span></div><div class="scroll wide"><svg id="ratio" viewBox="0 0 870 290" role="img" aria-label="Hedge ratio over time"></svg></div>
+<p style="margin-top:12px">The longest gaps come when the Federal Reserve holds short rates near zero, as around 2011 and 2020. The 5-year then moves less than the 10-year, and a duration hedge sells too much.</p>
+<h2>Year by year</h2><p class="soft">Regression risk divided by duration risk, 10-year hedge. Below 1 means regression did better.</p><div class="scroll wide"><svg id="years" viewBox="0 0 870 250" role="img" aria-label="Regression risk divided by duration risk by year"></svg></div>
+<p style="margin-top:12px">With one hedge bond, most of regression's lead comes from a few years. Since 2022 the two have been level. This split was noticed after scoring, so treat it as a clue and not a result.</p>
+<details><summary>All the numbers</summary><div class="scroll"><table id="tab"></table></div></details>
+<h2>What this leaves out</h2><p>These are Treasury's published yields for made-up bonds that always have exactly 2, 5 or 10 years left. Real notes age, trade at a spread, and cost money to borrow and sell short. Trading costs are not in the results.</p>
+<p class="soft">Yields: U.S. Department of the Treasury (public domain). Rolling statistics: Goldman Sachs' open source <a href="https://github.com/goldmansachs/gs-quant">gs-quant</a>. Not affiliated with Goldman Sachs. <a href="https://github.com/Emmett-Smith/treasury-hedge">Code, rules and explanations</a>. Built with AI assistance.</p>
+</main><div id="tip"></div><script src="page.js"></script></body></html>
